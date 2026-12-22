@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+google-genai
+openai
+pydantic
+python-dotenv
+pymysql
+bcrypt
+PyJWT

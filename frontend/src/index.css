@@ -1,0 +1,148 @@
+:root {
+  --color-surface-dim: 210 217 244;
+  --color-error-container: 255 218 214;
+  --color-on-tertiary-fixed: 0 33 19;
+  --color-error: 186 26 26;
+  --color-on-secondary: 255 255 255;
+  --color-on-error: 255 255 255;
+  --color-secondary: 75 65 225;
+  --color-surface-container-high: 217 211 250;
+  --color-surface-bright: 255 255 255;
+  --color-background: 255 255 255;
+  --color-surface-tint: 73 75 214;
+  --color-primary-fixed-dim: 192 193 255;
+  --color-inverse-primary: 192 193 255;
+  --color-surface-variant: 218 226 253;
+  --color-secondary-container: 100 94 251;
+  --color-on-surface: 19 27 46;
+  --color-inverse-surface: 40 48 68;
+  --color-on-secondary-fixed-variant: 51 35 204;
+  --color-surface-container-low: 236 232 254;
+  --color-tertiary-container: 0 136 93;
+  --color-primary: 70 72 212;
+  --color-surface-container-highest: 208 201 247;
+  --color-surface: 255 255 255;
+  --color-on-error-container: 147 0 10;
+  --color-on-secondary-container: 255 251 255;
+  --color-primary-fixed: 225 224 255;
+  --color-on-surface-variant: 70 69 84;
+  --color-tertiary-fixed-dim: 78 222 163;
+  --color-on-tertiary-container: 0 7 3;
+  --color-on-primary-container: 255 251 255;
+  --color-outline-variant: 199 196 215;
+  --color-surface-container-lowest: 244 241 255;
+  --color-inverse-on-surface: 238 240 255;
+  --color-on-primary: 255 255 255;
+  --color-secondary-fixed: 226 223 255;
+  --color-on-background: 19 27 46;
+  --color-on-secondary-fixed: 15 0 105;
+  --color-on-primary-fixed: 7 0 108;
+  --color-tertiary: 0 108 73;
+  --color-primary-container: 96 99 238;
+  --color-surface-container: 227 222 253;
+  --color-on-tertiary: 255 255 255;
+  --color-on-tertiary-fixed-variant: 0 82 54;
+  --color-secondary-fixed-dim: 195 192 255;
+  --color-tertiary-fixed: 111 251 190;
+  --color-outline: 118 117 134;
+  --color-on-primary-fixed-variant: 47 46 190;
+}
+
+html.dark {
+  color-scheme: dark;
+  --color-surface-dim: 9 13 22;
+  --color-error-container: 76 29 36;
+  --color-on-tertiary-fixed: 209 250 229;
+  --color-error: 248 113 113;
+  --color-on-secondary: 255 255 255;
+  --color-on-error: 255 255 255;
+  --color-secondary: 157 150 255;
+  --color-surface-container-high: 40 52 84;
+  --color-surface-bright: 20 27 45;
+  --color-background: 14 19 32;
+  --color-surface-tint: 129 140 248;
+  --color-primary-fixed-dim: 99 102 241;
+  --color-inverse-primary: 70 72 212;
+  --color-surface-variant: 49 63 102;
+  --color-secondary-container: 99 102 241;
+  --color-on-surface: 230 234 248;
+  --color-inverse-surface: 230 234 248;
+  --color-on-secondary-fixed-variant: 199 210 254;
+  --color-surface-container-low: 25 34 56;
+  --color-tertiary-container: 5 150 105;
+  --color-primary: 116 122 255;
+  --color-surface-container-highest: 49 63 102;
+  --color-surface: 14 19 32;
+  --color-on-error-container: 254 202 202;
+  --color-on-secondary-container: 255 255 255;
+  --color-primary-fixed: 38 43 92;
+  --color-on-surface-variant: 169 178 204;
+  --color-tertiary-fixed-dim: 52 211 153;
+  --color-on-tertiary-container: 236 253 245;
+  --color-on-primary-container: 255 255 255;
+  --color-outline-variant: 52 64 97;
+  --color-surface-container-lowest: 20 27 45;
+  --color-inverse-on-surface: 19 27 46;
+  --color-on-primary: 255 255 255;
+  --color-secondary-fixed: 39 36 89;
+  --color-on-background: 230 234 248;
+  --color-on-secondary-fixed: 224 231 255;
+  --color-on-primary-fixed: 224 226 255;
+  --color-tertiary: 52 211 153;
+  --color-primary-container: 92 97 235;
+  --color-surface-container: 32 42 68;
+  --color-on-tertiary: 6 78 59;
+  --color-on-tertiary-fixed-variant: 167 243 208;
+  --color-secondary-fixed-dim: 129 140 248;
+  --color-tertiary-fixed: 16 59 46;
+  --color-outline: 139 149 179;
+  --color-on-primary-fixed-variant: 199 210 254;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: rgb(var(--color-surface));
+    color: rgb(var(--color-on-surface));
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  #root {
+    min-height: 100vh;
+    width: 100%;
+  }
+
+  select option {
+    background-color: rgb(var(--color-surface-container-lowest));
+    color: rgb(var(--color-on-surface));
+  }
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  user-select: none;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-outline-variant));
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--color-outline));
+}
