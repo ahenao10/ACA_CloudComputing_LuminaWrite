@@ -27,10 +27,6 @@ export default function CalendarProgressView({
     if (words <= 0) return 0;
     const score = entry.evaluation?.score ?? 0;
 
-    if (entry.entryType === "vocabulary") {
-      return score >= 65 ? words : 0;
-    }
-
     const corrections = Array.isArray(entry.evaluation?.corrections)
       ? entry.evaluation.corrections
       : [];
@@ -58,7 +54,7 @@ export default function CalendarProgressView({
       if (!entriesByDay[day]) entriesByDay[day] = { items: [], words: 0 };
       entriesByDay[day].items.push(entry);
       entriesByDay[day].words += entry.words || 0;
-      if (entry.entryType !== "vocabulary" && entry.evaluation != null) {
+      if (entry.evaluation != null) {
         writingDaysSet.add(day);
       }
     }
@@ -523,11 +519,6 @@ export default function CalendarProgressView({
                         className="font-label-md text-label-md font-semibold text-on-surface hover:text-primary truncate flex items-center gap-1.5 text-left cursor-pointer"
                         title="Open in Session Review"
                       >
-                        {item.entryType === "vocabulary" && (
-                          <span className="px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-bold uppercase shrink-0">
-                            Vocab
-                          </span>
-                        )}
                         <span className="truncate hover:underline">{item.title}</span>
                       </button>
                       {item.evaluation?.score != null ? (
@@ -543,21 +534,9 @@ export default function CalendarProgressView({
                     <p className="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 italic">
                       &ldquo;{item.question}&rdquo;
                     </p>
-                    {item.entryType === "vocabulary" && item.evaluation?.enhanced_text && (
-                      <p className="font-body-sm text-body-sm text-on-surface">
-                        <span className="text-on-surface-variant">Translation: </span>
-                        <span className="font-medium text-tertiary">
-                          {item.evaluation.enhanced_text}
-                        </span>
-                      </p>
-                    )}
                     <div className="flex items-center justify-between pt-1">
                       <span className="font-label-sm text-label-sm text-on-surface-variant">
-                        {item.entryType === "vocabulary"
-                          ? `Accuracy: ${(item.accuracy || "standard").toUpperCase()} • ${item.evaluation?.cefr_level || "B1"}`
-                          : `${item.words} words • ${item.evaluation?.cefr_level || "Draft"}`}
-                        {item.quizResult?.answered > 0 &&
-                          ` • Quiz ${item.quizResult.correct}/${item.quizResult.total}`}
+                        {`${item.words} words • ${item.evaluation?.cefr_level || "Draft"}`}
                       </span>
                       {item.evaluation && (
                         <button

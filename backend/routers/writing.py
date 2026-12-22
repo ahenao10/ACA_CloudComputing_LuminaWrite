@@ -14,11 +14,9 @@ from schemas import (
     EvaluateResponse,
     GeneratePromptRequest,
     GeneratePromptResponse,
-    GenerateQuizRequest,
-    GenerateQuizResponse,
 )
 
-router = APIRouter(prefix="/api", tags=["Writing & Quiz AI"])
+router = APIRouter(prefix="/api", tags=["Daily Writing AI"])
 
 
 @router.post("/generate-prompt", response_model=GeneratePromptResponse)
@@ -160,9 +158,6 @@ async def evaluate_writing(
             if user_id:
                 word_count = len(user_text.split())
                 rubric_payload = dict(data.get("rubric") or {})
-                rubric_payload["is_default_prompt"] = bool(payload.is_default_prompt)
-                if isinstance(data.get("quiz_questions"), list):
-                    rubric_payload["quiz_questions"] = data["quiz_questions"]
                 record = {
                     "user_id": user_id,
                     "title": payload.title or payload.topic or "Writing Practice",
@@ -182,65 +177,3 @@ async def evaluate_writing(
             print(f"Warning: failed to persist evaluated entry to MariaDB: {db_exc}", flush=True)
 
     return EvaluateResponse(**data, saved_entry=saved_entry)
-
-
-@router.post("/quiz/generate", response_model=GenerateQuizResponse)
-async def generate_feedback_quiz(payload: GenerateQuizRequest):
-    client = get_genai_client()
-    level = (payload.cefr_level or "B1").strip().upper()
-    corrections_summary = []
-    for item in (payload.corrections or [])[:6]:
-        if not isinstance(item, dict):
-            continue
-        orig = str(item.get("original_snippet", "")).strip()
-        corr = str(item.get("corrected_snippet", "")).strip()
-        expl = str(item.get("explanation", "")).strip()
-        cat = str(item.get("category", "")).strip()
-        if orig or corr or expl:
-            corrections_summary.append(
-                f"- [{cat or 'Language'}] '{orig}' -> '{corr}' ({expl})"
-            )
-
-    feedback_block = (
-        "\n".join(corrections_summary)
-        if corrections_summary
-        else "No major errors found; test natural grammar, vocabulary, and cohesion related to the prompt."
-    )
-
-    system_instruction = (
-        "You are an English coach creating a quick 5-question multiple-choice practice quiz. "
-        "Base the 5 questions on the Daily Practice prompt and the feedback given to the learner. "
-        "Use clear, simple, modern standard English. Return all 5 questions with their correct answers and short feedback."
-    )
-    user_prompt = (
-        f"CEFR Level: {level} | Topic: {payload.topic or 'General'}\n"
-        f"Daily Practice Question: {payload.prompt_question}\n\n"
-        f"Feedback & Corrections Given to Learner:\n{feedback_block}\n\n"
-        "Generate exactly 5 concise multiple-choice questions (id 1..5). "
-        "Each question must have: 'id', 'topic', 'question', 3 options ('a', 'b', 'c' labeled 'A) ...', 'B) ...', 'C) ...'), "
-        "'correct' ('a', 'b', or 'c'), 'successMsg' (1 short sentence), and 'errorMsg' (1 short sentence)."
-    )
-
-    try:
-        response = await generate_with_retry(
-            client=client,
-            contents=user_prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=system_instruction,
-                response_mime_type="application/json",
-                response_schema=GenerateQuizResponse,
-                temperature=0.5,
-                max_output_tokens=1100,
-                thinking_config=types.ThinkingConfig(thinking_budget=0),
-            ),
-        )
-        if not response.text:
-            raise ValueError("Empty response from Gemini model.")
-        data = json.loads(response.text)
-    except Exception as exc:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Failed to generate quiz questions: {str(exc)}",
-        ) from exc
-
-    return GenerateQuizResponse(**data)

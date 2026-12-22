@@ -4,9 +4,7 @@ import ThemeToggleButton from "../common/ThemeToggleButton";
 
 const MOBILE_NAV_ITEMS = [
   { id: "daily-practice", label: "Practice", icon: "edit_square" },
-  { id: "vocabulary-practice", label: "Vocabulary", icon: "translate" },
   { id: "session-review", label: "Review", icon: "fact_check" },
-  { id: "journal-entries", label: "Journal", icon: "book_2" },
   {
     id: "calendar-and-progress",
     label: "Calendar & Progress",

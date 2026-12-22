@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from config import ALLOWED_ORIGINS, MODEL_NAME
 from database import check_db_health, init_db
-from routers import auth, entries, vocabulary, writing
+from routers import auth, entries, writing
 
 
 @asynccontextmanager
@@ -44,4 +44,3 @@ async def health_check():
 app.include_router(auth.router)
 app.include_router(entries.router)
 app.include_router(writing.router)
-app.include_router(vocabulary.router)

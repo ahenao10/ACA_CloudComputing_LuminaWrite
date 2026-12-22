@@ -1,8 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import ActionButton from "./common/ActionButton";
 import EvaluationResultsPanel from "./review/EvaluationResultsPanel";
-import RetentionQuizCard from "./review/RetentionQuizCard";
-import VocabularyReviewCard from "./review/VocabularyReviewCard";
 
 export { EvaluationResultsPanel };
 
@@ -11,20 +9,10 @@ export default function SessionReviewView({
   dayEntries = [],
   onSelectEntry,
   onNavigateToPractice,
-  onNavigateToVocabulary,
-  onNavigateToJournal,
-  onSaveQuizResult,
-  onGenerateEntryQuiz,
-  isGeneratingQuiz = false,
-  quizError = "",
+  onNavigateToCalendar,
 }) {
   const [reflectionText, setReflectionText] = useState("");
   const [reflectionSaved, setReflectionSaved] = useState(false);
-  const [isQuizOpen, setIsQuizOpen] = useState(false);
-
-  useEffect(() => {
-    setIsQuizOpen(false);
-  }, [activeEntry?.id]);
 
   if (!activeEntry || !activeEntry.evaluation) {
     return (
@@ -36,7 +24,7 @@ export default function SessionReviewView({
           No Evaluated Exercise Selected
         </h2>
         <p className="font-body-md text-body-md text-on-surface-variant mt-2 max-w-md mx-auto">
-          Write and submit an answer in Daily Practice to see your score, side-by-side corrections, and practice quiz.
+          Write and submit an answer in Daily Practice to see your score and side-by-side corrections.
         </p>
         <ActionButton
           variant="primary"
@@ -55,9 +43,6 @@ export default function SessionReviewView({
     ? reflectionText.trim().split(/\s+/).length
     : 0;
 
-  const isVocabReview = activeEntry.entryType === "vocabulary";
-  const showRetentionQuiz = !isVocabReview && Boolean(activeEntry.isToday);
-
   const handleSaveReflection = () => {
     if (!reflectionText.trim()) return;
     setReflectionSaved(true);
@@ -72,13 +57,13 @@ export default function SessionReviewView({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={onNavigateToJournal}
+              onClick={onNavigateToCalendar}
               className="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1 cursor-pointer"
             >
               <span className="material-symbols-outlined text-[14px]">
                 arrow_back
               </span>
-              Back to Journal Entries
+              Back to Calendar
             </button>
             <span className="text-on-surface-variant/40">•</span>
             <span className="font-label-sm text-label-sm text-tertiary flex items-center gap-1 font-semibold">
@@ -98,35 +83,14 @@ export default function SessionReviewView({
           </p>
         </div>
 
-        {/* Top Action Bar using shared ActionButton */}
         <div className="flex items-center gap-2.5 self-start md:self-auto flex-wrap">
-          {showRetentionQuiz && (
-            <ActionButton
-              variant="tertiary"
-              size="md"
-              icon="quiz"
-              onClick={() => {
-                setIsQuizOpen(true);
-                if (
-                  !activeEntry.isDefaultPrompt &&
-                  !activeEntry.quizQuestions?.length
-                ) {
-                  onGenerateEntryQuiz?.(activeEntry);
-                }
-              }}
-            >
-              Practice feedback with quiz
-            </ActionButton>
-          )}
           <ActionButton
             variant="primary"
             size="md"
-            icon={isVocabReview ? "translate" : "add_circle"}
-            onClick={isVocabReview ? onNavigateToVocabulary : onNavigateToPractice}
+            icon="add_circle"
+            onClick={onNavigateToPractice}
           >
-            {isVocabReview
-              ? "Practice More Vocabulary"
-              : "Practice Another Question"}
+            Practice Another Question
           </ActionButton>
         </div>
       </div>
@@ -150,10 +114,11 @@ export default function SessionReviewView({
                   key={entry.id}
                   type="button"
                   onClick={() => onSelectEntry?.(entry)}
-                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-left transition-all cursor-pointer ${isActive
+                  className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-left transition-all cursor-pointer ${
+                    isActive
                       ? "bg-primary text-on-primary shadow-sm"
                       : "bg-surface-container-lowest text-on-surface hover:bg-surface-container-high"
-                    }`}
+                  }`}
                 >
                   <span className="font-label-sm text-label-sm font-bold opacity-80">
                     #{dayEntries.length - idx}
@@ -163,10 +128,11 @@ export default function SessionReviewView({
                   </span>
                   {entry.evaluation?.score != null && (
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${isActive
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                        isActive
                           ? "bg-white/20 text-white"
                           : "bg-tertiary-container/15 text-tertiary"
-                        }`}
+                      }`}
                     >
                       {entry.evaluation.score}/100
                     </span>
@@ -178,20 +144,15 @@ export default function SessionReviewView({
         </div>
       )}
 
-      {/* Main Evaluation Summary: Vocabulary vs Writing */}
-      {isVocabReview ? (
-        <VocabularyReviewCard entry={activeEntry} />
-      ) : (
-        <EvaluationResultsPanel
-          evaluation={activeEntry.evaluation}
-          userText={activeEntry.user_text}
-          promptQuestion={activeEntry.question}
-        />
-      )}
+      {/* Main Evaluation Summary */}
+      <EvaluationResultsPanel
+        evaluation={activeEntry.evaluation}
+        userText={activeEntry.user_text}
+        promptQuestion={activeEntry.question}
+      />
 
-      {/* Bottom Section: Personal Reflection Notes */}
+      {/* Personal Reflection Notes */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-10">
-        {/* Personal Reflection Notes Container */}
         <div className="lg:col-span-12 rounded-xl bg-surface-container-lowest p-6 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-surface-container">
@@ -217,7 +178,7 @@ export default function SessionReviewView({
                 onChange={(e) => setReflectionText(e.target.value)}
                 className="w-full p-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 placeholder:text-on-surface-variant/50 transition-all leading-relaxed"
                 placeholder="e.g. Remember to use 'to + verb' for purpose instead of 'for + verb'..."
-                rows={6}
+                rows={5}
               />
             </div>
           </div>
@@ -238,35 +199,6 @@ export default function SessionReviewView({
           </div>
         </div>
       </div>
-      {/* Full-screen Quiz Overlay (hides feedback so learner cannot peek) */}
-      {isQuizOpen && showRetentionQuiz && (
-        <div
-          className="fixed inset-0 z-50 bg-surface overflow-y-auto flex flex-col items-center justify-center p-4 sm:p-8"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Practice feedback with quiz"
-        >
-          <button
-            type="button"
-            onClick={() => setIsQuizOpen(false)}
-            aria-label="Close quiz"
-            className="fixed top-5 right-5 z-10 inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high shadow-md border border-outline-variant/40 transition-colors cursor-pointer"
-          >
-            <span className="material-symbols-outlined text-[22px]">close</span>
-          </button>
-
-          <div className="w-full max-w-3xl my-auto">
-            <RetentionQuizCard
-              activeEntry={activeEntry}
-              onSaveQuizResult={onSaveQuizResult}
-              isLoading={isGeneratingQuiz}
-              errorMessage={quizError}
-              onRetry={() => onGenerateEntryQuiz?.(activeEntry)}
-              onClose={() => setIsQuizOpen(false)}
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 }

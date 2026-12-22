@@ -3,9 +3,7 @@ import ThemeToggleButton from "../common/ThemeToggleButton";
 
 const SIDEBAR_ITEMS = [
   { id: "daily-practice", label: "Daily Practice", icon: "edit_note" },
-  { id: "vocabulary-practice", label: "Vocabulary", icon: "translate" },
   { id: "session-review", label: "Session Review", icon: "rate_review" },
-  { id: "journal-entries", label: "Journal Entries", icon: "menu_book" },
   {
     id: "calendar-and-progress",
     label: "Calendar & Progress",
@@ -17,7 +15,6 @@ export default function AppSidebar({
   activeTab,
   onSelectTab,
   latestEvaluationScore,
-  journalCount = 0,
   uniqueDaysLogged = 0,
   goalProgressPercent = 0,
   isDarkMode,
@@ -68,11 +65,6 @@ export default function AppSidebar({
                 {item.id === "session-review" && latestEvaluationScore != null && (
                   <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-tertiary text-on-tertiary">
                     {latestEvaluationScore}
-                  </span>
-                )}
-                {item.id === "journal-entries" && (
-                  <span className="font-label-sm text-label-sm opacity-75">
-                    {journalCount}
                   </span>
                 )}
               </button>

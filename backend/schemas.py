@@ -61,10 +61,6 @@ class EvaluateRequest(BaseModel):
     topic: Optional[str] = Field(default="General", description="Optional topic name for saving")
     cefr_level: Optional[str] = Field(default="B1", description="Target CEFR level")
     focus_areas: Optional[List[str]] = Field(default=None, description="Optional focus areas")
-    is_default_prompt: bool = Field(
-        default=False,
-        description="Whether the answered prompt came from the default login prompt pool",
-    )
 
 
 class RubricScores(BaseModel):
@@ -111,44 +107,6 @@ class EvaluateResponse(EvaluateAISchema):
 
 
 # ==========================================
-# Quiz Schemas
-# ==========================================
-
-class QuizOption(BaseModel):
-    value: Literal["a", "b", "c"]
-    label: str = Field(description="Option text starting with 'A) ', 'B) ', or 'C) '")
-
-
-class QuizQuestionItem(BaseModel):
-    id: int = Field(ge=1, le=5)
-    topic: str = Field(description="Short grammar or vocabulary skill label in English")
-    question: str = Field(description="Clear multiple-choice question in simple English")
-    options: List[QuizOption] = Field(description="Exactly 3 options (a, b, c)")
-    correct: Literal["a", "b", "c"]
-    successMsg: str = Field(description="1 short sentence explaining why the answer is right")
-    errorMsg: str = Field(description="1 short sentence explaining why the other choices are wrong")
-
-
-class GenerateQuizRequest(BaseModel):
-    entry_id: Optional[str] = Field(default=None, description="Optional writing_entries row id")
-    prompt_question: str = Field(description="The Daily Practice writing prompt question")
-    user_text: Optional[str] = Field(default=None, description="The learner's original text")
-    enhanced_text: Optional[str] = Field(default=None, description="The AI enhanced version")
-    corrections: Optional[List[Dict[str, Any]]] = Field(
-        default=None,
-        description="List of feedback corrections given to the learner",
-    )
-    cefr_level: Optional[str] = Field(default="B1", description="CEFR level")
-    topic: Optional[str] = Field(default="General", description="Writing topic")
-
-
-class GenerateQuizResponse(BaseModel):
-    quiz_questions: List[QuizQuestionItem] = Field(
-        description="Exactly 5 concise multiple-choice questions based on the prompt and feedback"
-    )
-
-
-# ==========================================
 # Writing Entries CRUD Schemas
 # ==========================================
 
@@ -164,49 +122,3 @@ class CreateEntryRequest(BaseModel):
     rubric: Optional[Dict[str, Any]] = None
     corrections: Optional[List[Dict[str, Any]]] = None
     status: Literal["draft", "reviewed", "perfected"] = "draft"
-
-
-class UpdateEntryQuizRequest(BaseModel):
-    correct: int = Field(ge=0)
-    total: int = Field(ge=1)
-    answered: int = Field(ge=0)
-    answers: Dict[str, str] = Field(default_factory=dict)
-    checked: Dict[str, bool] = Field(default_factory=dict)
-
-
-# ==========================================
-# Vocabulary Practice Schemas (ES -> EN)
-# ==========================================
-
-class VocabGenerateRequest(BaseModel):
-    cefr_level: str = Field(default="B1")
-    focus_areas: Optional[List[str]] = Field(default=None)
-    recent_items: Optional[List[str]] = Field(default=None)
-
-
-class VocabGenerateResponse(BaseModel):
-    spanish_text: str = Field(description="Word, expression, or short phrase in Spanish")
-    item_type: Literal["word", "expression", "phrase"] = Field(
-        description="Whether the item is a single word, expression, or short phrase"
-    )
-    hint: str = Field(description="Brief context hint in simple English without revealing the translation")
-    cefr_level: str
-
-
-class VocabEvaluateRequest(BaseModel):
-    spanish_text: str
-    user_translation: str = Field(default="")
-    cefr_level: str = Field(default="B1")
-    focus_areas: Optional[List[str]] = Field(default=None)
-    skipped: bool = Field(default=False)
-
-
-class VocabEvaluateAISchema(BaseModel):
-    score: int = Field(ge=0, le=100)
-    expected_translation: str = Field(description="Natural English translation of the Spanish text")
-    feedback: str = Field(description="Brief, clear explanation in simple English")
-
-
-class VocabEvaluateResponse(VocabEvaluateAISchema):
-    accuracy: Literal["low", "medium", "standard", "high"]
-    saved_entry: Optional[Dict[str, Any]] = None

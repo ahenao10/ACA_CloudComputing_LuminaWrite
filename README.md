@@ -1,6 +1,9 @@
 # Lumina Write (ACA — Cloud Computing)
 
-**Lumina Write** es un laboratorio web de práctica y evaluación de escritura en inglés (niveles **CEFR A1 a C2**) asistido por IA. Permite generar prompts diarios personalizados, recibir correcciones detalladas con comparación *Side-by-Side*, practicar vocabulario español → inglés, realizar quizzes de retención y consultar el historial y progreso en un calendario.
+**Lumina Write (Light)** es un laboratorio web ligero de práctica y evaluación de escritura en inglés (niveles **CEFR A1 a C2**) asistido por IA. Esta versión se enfoca exclusivamente en:
+1. **Práctica diaria** respondiendo a preguntas generadas por IA.
+2. **Revisión con correcciones *Side-by-Side*** y puntuación CEFR.
+3. **Guardado en MariaDB** y visualización de respuestas e historial en el **Calendario**.
 
 ---
 
@@ -45,8 +48,7 @@ Navegador (Usuario)
   - `routers/` — Endpoints separados por dominio:
     - `auth.py` (`/api/auth/*`, `/api/profile`)
     - `entries.py` (`/api/entries/*`)
-    - `writing.py` (`/api/generate-prompt`, `/api/evaluate`, `/api/quiz/generate`)
-    - `vocabulary.py` (`/api/vocabulary/*`)
+    - `writing.py` (`/api/generate-prompt`, `/api/evaluate`)
   - `schema.sql` — Esquema SQL de referencia para MariaDB.
   - `create_user.py` — Script CLI para crear o actualizar usuarios manualmente.
   - `Dockerfile` — Imagen ligera `python:3.12-slim` (1 worker de Uvicorn para 1 GB de RAM).

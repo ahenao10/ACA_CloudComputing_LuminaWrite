@@ -1,6 +1,6 @@
 from typing import Optional
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Header
 
 from auth import require_bearer_token
 from database import (
@@ -8,9 +8,8 @@ from database import (
     delete_entry_db,
     get_user_from_token,
     list_entries_db,
-    update_entry_quiz_db,
 )
-from schemas import CreateEntryRequest, UpdateEntryQuizRequest
+from schemas import CreateEntryRequest
 
 router = APIRouter(prefix="/api/entries", tags=["Writing Entries"])
 
@@ -58,24 +57,3 @@ async def delete_entry(
     user = await get_user_from_token(token)
     await delete_entry_db(entry_id, user["id"])
     return {"deleted": True, "id": entry_id}
-
-
-@router.patch("/{entry_id}/quiz")
-async def update_entry_quiz(
-    entry_id: str,
-    payload: UpdateEntryQuizRequest,
-    authorization: Optional[str] = Header(default=None),
-):
-    token = require_bearer_token(authorization)
-    user = await get_user_from_token(token)
-    quiz_result = {
-        "correct": payload.correct,
-        "total": payload.total,
-        "answered": payload.answered,
-        "answers": payload.answers,
-        "checked": payload.checked,
-    }
-    entry = await update_entry_quiz_db(entry_id, user["id"], quiz_result)
-    if entry is None:
-        raise HTTPException(status_code=404, detail="Writing entry not found.")
-    return {"entry": entry}
